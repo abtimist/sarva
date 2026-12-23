@@ -3,7 +3,7 @@ const http = require("http");
 const os = require("os");
 const path = require("path");
 const cors = require("cors");
-const { startTunnel } = require("untun");
+const { spawn } = require("child_process");
 const { generateSmartNote } = require("./llm");
 const { Server } = require("socket.io");
 
@@ -196,21 +196,59 @@ setupSocket(io, () => currentSessionId);
 const PORT = process.env.PORT || 3000;
 const LOCAL_IP = getLocalIP();
 
-async function startGlobalTunnel(port) {
-  try {
-    const tunnel = await startTunnel({
-      port,
-      hostname: "127.0.0.1",
-      acceptCloudflareNotice: true,
-      extraArgs: ["--protocol", "http2"],
+let tunnelProcess = null;
+
+function startGlobalTunnel(port) {
+  return new Promise((resolve) => {
+    const ssh = spawn("ssh", [
+      "-T",
+      "-o", "StrictHostKeyChecking=no",
+      "-o", "BatchMode=yes",
+      "-o", "ServerAliveInterval=30",
+      "-p", "443",
+      "-R", `0:127.0.0.1:${port}`,
+      "a.pinggy.io",
+    ]);
+    tunnelProcess = ssh;
+
+    let settled = false;
+    const timeout = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        console.error("Pinggy tunnel timed out");
+        resolve(null);
+      }
+    }, 15000);
+
+    const handleOutput = (chunk) => {
+      const text = chunk.toString();
+      const match = text.match(/https:\/\/[a-z0-9-]+\.(?:run\.pinggy-free\.link|free\.pinggy\.(?:net|link)|a\.pinggy\.link)/i);
+      if (match && !settled) {
+        settled = true;
+        clearTimeout(timeout);
+        resolve(match[0]);
+      }
+    };
+
+    ssh.stdout.on("data", handleOutput);
+    ssh.stderr.on("data", handleOutput);
+    ssh.on("error", (err) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timeout);
+        console.error("SSH tunnel error:", err.message);
+        resolve(null);
+      }
     });
-    if (tunnel) {
-      return await tunnel.getURL();
-    }
-  } catch (err) {
-    console.error("Cloudflare tunnel error:", err?.message || err);
-  }
-  return null;
+    ssh.on("exit", (code) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timeout);
+        console.error(`SSH tunnel exited with code ${code}`);
+        resolve(null);
+      }
+    });
+  });
 }
 
 server.listen(PORT, "0.0.0.0", async () => {
@@ -223,6 +261,9 @@ server.listen(PORT, "0.0.0.0", async () => {
 });
 
 function shutdown() {
+  if (tunnelProcess) {
+    tunnelProcess.kill();
+  }
   endCurrentSession();
   db.close();
   process.exit(0);
