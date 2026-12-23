@@ -1,0 +1,97 @@
+/* Sarva presentation theme: one voice, many scripts. Load after the other stylesheets. */
+@import url('https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;800&family=Anek+Devanagari:wght@400;600&family=Anek+Tamil:wght@400;600&family=Anek+Kannada:wght@400;600&family=Anek+Telugu:wght@400;600&family=Anek+Malayalam:wght@400;600&display=swap');
+
+:root{
+  --bg-base:#120f2e; --bg-surface:rgba(38,32,82,.62); --bg-surface-hover:rgba(52,44,108,.8);
+  --border-subtle:rgba(196,188,255,.14); --border-strong:rgba(196,188,255,.28);
+  --text-primary:#f7f5ff; --text-secondary:#bdb7e3; --text-muted:#8d86bb;
+  --accent:#ffb547; --accent-dim:rgba(255,181,71,.15); --accent-border:rgba(255,181,71,.45);
+  --indigo:#ff6b9a; --indigo-dim:rgba(255,107,154,.14); --indigo-border:rgba(255,107,154,.4);
+  --ribbon:linear-gradient(90deg,#ffb547,#ff6b9a,#8f7bff,#3ee6c1,#ffb547);
+  --face:'Anek Latin','Anek Devanagari','Anek Tamil','Anek Kannada','Anek Telugu','Anek Malayalam',sans-serif;
+}
+body,button,input,.lang-btn,.action-btn,.font-btn,#back-btn,#notes-toggle,#notes-page-btn{font-family:var(--face)}
+body::before{
+  inset:-20%;
+  background:radial-gradient(40% 35% at 18% 20%,rgba(143,123,255,.38),transparent 70%),
+    radial-gradient(35% 35% at 85% 18%,rgba(255,107,154,.24),transparent 70%),
+    radial-gradient(45% 35% at 60% 95%,rgba(62,230,193,.18),transparent 70%);
+  animation:drift 24s ease-in-out infinite alternate;
+}
+@keyframes drift{to{transform:translate(4%,3%) scale(1.08)}}
+@keyframes ribbon{to{background-position:300% 0}}
+
+/* Signature: a flowing ribbon of colour under the header and over the captions */
+header::after,#topbar::after,#captions::before,.text-panel::before{
+  content:'';position:absolute;left:18px;right:18px;height:3px;border-radius:9px;
+  background:var(--ribbon);background-size:300% 100%;animation:ribbon 9s linear infinite;
+}
+header,#topbar{position:relative}
+header::after,#topbar::after{bottom:-1px}
+#captions::before,.text-panel::before{top:0}
+.logo-mark{background:linear-gradient(135deg,#ffb547,#ff6b9a);border:0;color:#1d1240;box-shadow:0 0 24px rgba(255,107,154,.5)}
+.logo-name,#app-title>span:nth-child(2){font-size:1.35em;font-weight:800}
+
+/* Teacher display */
+.text-panel{position:relative;isolation:isolate;overflow:hidden;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:24px;box-shadow:0 24px 60px rgba(4,2,20,.45)}
+.text-panel::after{position:absolute;right:3%;bottom:-6%;z-index:-1;font:600 clamp(9rem,22vw,20rem)/1 var(--face);color:rgba(196,188,255,.07);pointer-events:none}
+#panel-en::after{content:'Aa'}
+#panel-lang::after{content:'अ'}
+body:has(.dropdown-opt.active[data-lang="ta"]) #panel-lang::after{content:'அ'}
+body:has(.dropdown-opt.active[data-lang="kn"]) #panel-lang::after{content:'ಅ'}
+body:has(.dropdown-opt.active[data-lang="te"]) #panel-lang::after{content:'అ'}
+body:has(.dropdown-opt.active[data-lang="ml"]) #panel-lang::after{content:'അ'}
+.paragraph .text{font-family:var(--face);font-size:clamp(1.5rem,2.4vw,2.5rem);line-height:1.65}
+#panel-lang .paragraph .text{color:#ffe3b3}
+.paragraph .text .cursor,.caption-primary .cursor{background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.text-placeholder{font-size:1.4rem;color:var(--text-muted)}
+#waveform{filter:hue-rotate(-105deg) saturate(1.4) drop-shadow(0 0 8px rgba(255,181,71,.6))}
+#controls{background:rgba(30,24,70,.85);border:1px solid var(--border-strong);box-shadow:0 18px 50px rgba(4,2,20,.55)}
+#mic-btn{background:linear-gradient(135deg,#ffb547,#ff6b9a);color:#1d1240;border:0;font-weight:800;font-size:1.05rem;padding-inline:30px;box-shadow:0 0 30px rgba(255,107,154,.45)}
+#mic-btn:hover{filter:brightness(1.1)}
+#mic-btn.active{background:#ff4d6d;color:#fff;animation:halo 1.6s ease-out infinite}
+@keyframes halo{0%{box-shadow:0 0 0 0 rgba(255,77,109,.7)}100%{box-shadow:0 0 0 18px rgba(255,77,109,0)}}
+.modal-box,#merge-dialog,#notes-drawer,#student-notes-drawer,.dropdown-options{background:#1d1847;border-color:var(--border-strong)}
+.qr-frame{box-shadow:0 0 0 4px var(--accent),0 0 50px rgba(255,181,71,.35)}
+
+/* Student and notes pages */
+#captions{border-radius:24px;overflow:hidden}
+.caption-primary{line-height:1.7}
+.lang-btn{padding:8px 17px;font-size:.95rem}
+.lang-btn.active{background:var(--accent);color:#1d1240;box-shadow:0 0 22px rgba(255,181,71,.45)}
+.note-card,.date-header{border-radius:18px}
+.markdown-body strong{color:#ff9dbb}
+
+button,a{transition:filter .2s,transform .15s,background-color .2s}
+button:active{transform:scale(.96)}
+:focus-visible{outline:3px solid #3ee6c1;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Opening screen */
+#intro{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(70% 60% at 50% 30%,#3a2b86,#120f2e 75%);transition:opacity .5s,transform .5s}
+#intro.gone{opacity:0;transform:scale(1.06);pointer-events:none}
+#intro-word{font-size:clamp(3.5rem,13vw,11rem);font-weight:600;line-height:1.5;background:var(--ribbon);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+#intro-word.in{animation:speak .7s ease-out,ribbon 9s linear infinite}
+@keyframes speak{from{opacity:0;filter:blur(16px);transform:scale(.92)}}
+#intro-lang{color:var(--text-muted);margin-bottom:28px}
+#intro h1{font-size:2.4rem}
+#intro p{color:var(--text-secondary);font-size:1.25rem;margin:4px 0 28px}
+#intro button,#present-btn{border:1px solid var(--accent-border);background:var(--accent-dim);color:var(--accent);border-radius:99px;padding:12px 26px;font-weight:600;font-size:1rem;cursor:pointer}
+#present-btn{padding:8px 18px;font-size:.9rem}
+
+/* Presentation mode: captions take over, chrome steps back */
+body.present #topbar{display:none}
+body.present .paragraph .text{font-size:clamp(2rem,3.6vw,4rem)}
+body.present #controls-bar{opacity:.12;transition:opacity .3s}
+body.present #controls-bar:hover,body.present #controls-bar:focus-within{opacity:1}
+
+/* Student welcome and reading view */
+#intro{overflow-y:auto;justify-content:safe center}
+#intro-langs{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:10px;width:min(360px,100%)}
+#intro #intro-langs button{font-family:var(--face)}
+#intro #intro-langs button.chosen{background:var(--accent);color:#1d1240}
+#full-btn{position:fixed;right:14px;bottom:14px;z-index:50;border:1px solid var(--accent-border);background:#1d1847;color:var(--accent);border-radius:99px;padding:10px 18px;font:600 .9rem var(--face);cursor:pointer}
+#captions{margin-bottom:44px}
+body.reading>header,body.reading>#lang-picker,body.reading>#controls-row{display:none}
+body.reading #captions{max-width:1100px}
+body.reading .caption-primary{font-size:calc(var(--primary-size) * 1.35)}

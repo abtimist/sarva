@@ -5,9 +5,13 @@ __pycache__/
 
 # Environment
 .env
+.ENV
+.env.*
+!.env.example
 
 # Database
 data/*.db
+data/*.db-journal
 data/*.db-shm
 data/*.db-wal
 
@@ -26,6 +30,8 @@ Thumbs.db
 *.tmp
 *.log
 audio-uploads/
+public/audio/*
+!public/audio/.gitkeep
 
 # Local toolchains
 .tools/

@@ -75,24 +75,11 @@ function setLayout(type) {
   const btnSingle = document.getElementById('layout-btn-single');
   const btnDouble = document.getElementById('layout-btn-double');
   const panelEn = document.getElementById('panel-en');
-  
-  if (type === 'single') {
-    btnSingle.style.background = 'rgba(74,222,128,0.15)';
-    btnSingle.style.borderColor = 'rgba(74,222,128,0.4)';
-    btnSingle.style.color = '#4ade80';
-    btnDouble.style.background = 'rgba(255,255,255,0.05)';
-    btnDouble.style.borderColor = 'rgba(255,255,255,0.1)';
-    btnDouble.style.color = '#fff';
-    panelEn.style.display = 'none';
-  } else {
-    btnDouble.style.background = 'rgba(74,222,128,0.15)';
-    btnDouble.style.borderColor = 'rgba(74,222,128,0.4)';
-    btnDouble.style.color = '#4ade80';
-    btnSingle.style.background = 'rgba(255,255,255,0.05)';
-    btnSingle.style.borderColor = 'rgba(255,255,255,0.1)';
-    btnSingle.style.color = '#fff';
-    panelEn.style.display = 'flex';
-  }
+
+  const isSingle = type === 'single';
+  btnSingle.classList.toggle('active', isSingle);
+  btnDouble.classList.toggle('active', !isSingle);
+  panelEn.style.display = isSingle ? 'none' : 'flex';
   closeLayoutModal();
 }
 
@@ -106,11 +93,16 @@ function selectLang(lang, el) {
   if (el) el.classList.add('active');
   const opts = document.getElementById('dropdown-options');
   if (opts) opts.classList.remove('show');
-  
+
   displayLang = lang;
   const cfg = LANG_MAP[displayLang];
   document.getElementById("lang-label").textContent = cfg.name;
   document.getElementById("lang-flag").textContent = cfg.flag;
+  const selectedEl = document.querySelector('#lang-dropdown .dropdown-selected');
+  if (selectedEl && el) {
+    const native = el.textContent.replace('✔', '').replace(/\s*\(.*\)/, '').trim();
+    selectedEl.textContent = `${native} · ${cfg.name}`;
+  }
   renderParagraphs();
 }
 

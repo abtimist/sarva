@@ -196,17 +196,37 @@ setupSocket(io, () => currentSessionId);
 const PORT = process.env.PORT || 3000;
 const LOCAL_IP = getLocalIP();
 
+async function startGlobalTunnel(port) {
+  try {
+    const tunnel = await startTunnel({
+      port,
+      hostname: "127.0.0.1",
+      acceptCloudflareNotice: true,
+      extraArgs: ["--protocol", "http2"],
+    });
+    if (tunnel) {
+      return await tunnel.getURL();
+    }
+  } catch (err) {
+    console.error("Cloudflare tunnel error:", err?.message || err);
+  }
+  return null;
+}
+
 server.listen(PORT, "0.0.0.0", async () => {
   console.log(`Server: http://localhost:${PORT}`);
   console.log(`Student (Local): http://${LOCAL_IP}:${PORT}/student`);
-  try {
-    const tunnel = await startTunnel({ port: PORT });
-    globalUrl = await tunnel.getURL();
+  globalUrl = await startGlobalTunnel(PORT);
+  if (globalUrl) {
     console.log(`Student (Global): ${globalUrl}/student`);
-  } catch (err) {
-    console.error("Untun error:", err);
   }
 });
 
-process.on("SIGINT", () => { endCurrentSession(); db.close(); process.exit(0); });
-process.on("SIGTERM", () => { endCurrentSession(); db.close(); process.exit(0); });
+function shutdown() {
+  endCurrentSession();
+  db.close();
+  process.exit(0);
+}
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

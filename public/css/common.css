@@ -1,19 +1,36 @@
 /* ═══════════════════════════════════════════════
-   Sarva — Common Styles
+   Sarva — Common Design System
    ═══════════════════════════════════════════════ */
 
 :root {
+  --bg-base: #070812;
+  --bg-surface: rgba(16, 19, 36, 0.72);
+  --bg-surface-hover: rgba(24, 29, 52, 0.85);
+  --bg-elevated: rgba(20, 24, 44, 0.92);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #4ade80;
+  --accent-dim: rgba(74, 222, 128, 0.14);
+  --accent-border: rgba(74, 222, 128, 0.38);
+  --indigo: #818cf8;
+  --indigo-dim: rgba(99, 102, 241, 0.14);
+  --indigo-border: rgba(99, 102, 241, 0.35);
+  --danger: #f87171;
   --primary-size: 1.4rem;
-  --secondary-size: 0.92rem;
+  --secondary-size: 0.95rem;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-  background: #050510;
-  color: #fff;
+  background: var(--bg-base);
+  color: var(--text-primary);
   font-family: 'Outfit', sans-serif;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
 body::before {
@@ -21,39 +38,43 @@ body::before {
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(74, 222, 128, 0.06) 0%, transparent 55%),
-    radial-gradient(ellipse at 80% 90%, rgba(99, 102, 241, 0.05) 0%, transparent 50%);
+    radial-gradient(ellipse 65% 45% at 15% 0%, rgba(74, 222, 128, 0.09) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 88% 10%, rgba(99, 102, 241, 0.09) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
   pointer-events: none;
+  z-index: 0;
 }
 
 /* ── Scrollbar ── */
-::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.22); }
 
-/* ── Shared Button Styles ── */
+/* ── Shared Language Pill ── */
 .lang-btn {
-  background: rgba(255,255,255,0.035);
-  color: rgba(255,255,255,0.45);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
   border-radius: 100px;
-  padding: 5px 14px;
-  font-size: 0.78rem;
+  padding: 6px 15px;
+  font-size: 0.82rem;
   font-family: 'Outfit', sans-serif;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
 .lang-btn:hover {
-  background: rgba(74,222,128,0.07);
-  border-color: rgba(74,222,128,0.2);
-  color: #e2e8f0;
+  background: rgba(74, 222, 128, 0.1);
+  border-color: rgba(74, 222, 128, 0.3);
+  color: var(--text-primary);
 }
 .lang-btn.active {
-  background: rgba(74,222,128,0.12);
-  border-color: rgba(74,222,128,0.4);
-  color: #4ade80;
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: var(--accent);
   font-weight: 700;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.16);
 }
 
 /* ── Animations ── */

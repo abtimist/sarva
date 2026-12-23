@@ -5,15 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Sarva — Live Captions</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="/socket.io/socket.io.js"></script>
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
 
   <header>
-    <div id="app-title">⚡ Sarva</div>
+    <div id="app-title">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </span>
+      <span>Sarva</span>
+    </div>
     <div id="conn-status">
       <span id="connected-dot"></span>
       <span id="conn-text">Connecting...</span>
@@ -29,33 +35,37 @@
     <button class="lang-btn" data-lang="ml" onclick="setLang(this)">മലയാളം</button>
   </div>
 
-  <a id="notes-page-btn" href="/notes">📄 Open Notes &amp; Download PDF</a>
-
   <div id="controls-row">
-    <span class="ctrl-label">Size</span>
-    <button class="font-btn" onclick="changeFontSize(-0.12)" title="Smaller">A−</button>
-    <button class="font-btn" onclick="changeFontSize(0.12)" title="Larger">A+</button>
-    <button id="notes-toggle" onclick="toggleNotes()">📝 Notes <span class="badge" id="snotes-badge">0</span></button>
+    <div class="font-group">
+      <span class="ctrl-label">Text</span>
+      <button class="font-btn" onclick="changeFontSize(-0.12)" title="Smaller">A−</button>
+      <button class="font-btn" onclick="changeFontSize(0.12)" title="Larger">A+</button>
+    </div>
+    <div class="ctrl-actions">
+      <button id="notes-toggle" onclick="toggleNotes()">Notes <span class="badge" id="snotes-badge">0</span></button>
+      <a id="notes-page-btn" href="/notes">All Notes &amp; PDF</a>
+    </div>
   </div>
 
-  <div id="captions">
+  <main id="captions">
     <div id="waiting">Waiting for teacher to start speaking...</div>
     <div class="listening-dots active" id="listen-dots">
       <span></span><span></span><span></span>
     </div>
-  </div>
+  </main>
 
   <div id="student-notes-overlay" onclick="toggleNotes()"></div>
-  <div id="student-notes-drawer">
+  <aside id="student-notes-drawer">
     <div class="snotes-header">
-      <h3>📝 Session Notes</h3>
+      <h3>Session Notes</h3>
       <button class="snotes-close" onclick="toggleNotes()">✕</button>
     </div>
     <div id="student-notes-list">
       <div id="student-notes-empty">No notes yet. Notes appear here when the teacher saves them.</div>
     </div>
-  </div>
+  </aside>
 
   <script src="js/student.js"></script>
+  <script src="js/student-present.js"></script>
 </body>
 </html>
