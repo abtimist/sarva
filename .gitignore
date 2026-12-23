@@ -24,4 +24,8 @@ Thumbs.db
 
 # Temp
 *.tmp
+*.log
 audio-uploads/
+
+# Local toolchains
+.tools/

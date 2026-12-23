@@ -16,23 +16,46 @@ const LANG_MAP={hi:{name:"Hindi",flag:"🇮🇳"},ta:{name:"Tamil",flag:"🇮�
 const LANG_NAMES={"en-IN":"English","hi-IN":"Hindi","ta-IN":"Tamil","kn-IN":"Kannada","te-IN":"Telugu","ml-IN":"Malayalam"};
 
 // QR
+function renderQR(elId, url) {
+  const el = document.getElementById(elId);
+  if (!el || typeof QRCode === "undefined") return;
+  el.innerHTML = "";
+  new QRCode(el, { text: url, width: 160, height: 160, colorDark: "#000", colorLight: "#fff" });
+}
+
+function setGlobalQR(url) {
+  document.getElementById("qr-url-global").textContent = url.replace('https://', '').replace('http://', '');
+  renderQR("qrcode-global", url);
+}
+
 async function generateQR() {
-  let localUrl, globalUrl;
+  let localUrl, globalUrl, hasTunnel = false;
   try {
     const r = await fetch("/server-ip");
     const d = await r.json();
     localUrl = `http://${d.ip}:${d.port}/student`;
-    globalUrl = d.globalUrl ? `${d.globalUrl}/student` : localUrl;
+    hasTunnel = Boolean(d.globalUrl);
+    globalUrl = hasTunnel ? `${d.globalUrl}/student` : localUrl;
   } catch {
     localUrl = window.location.origin + "/student";
     globalUrl = localUrl;
   }
   document.getElementById("qr-url-local").textContent = localUrl.replace('http://', '');
-  document.getElementById("qr-url-global").textContent = globalUrl.replace('https://', '').replace('http://', '');
-  
-  if (typeof QRCode !== "undefined") {
-    new QRCode(document.getElementById("qrcode-local"), { text: localUrl, width: 160, height: 160, colorDark: "#000", colorLight: "#fff" });
-    new QRCode(document.getElementById("qrcode-global"), { text: globalUrl, width: 160, height: 160, colorDark: "#000", colorLight: "#fff" });
+  renderQR("qrcode-local", localUrl);
+  setGlobalQR(globalUrl);
+
+  if (!hasTunnel) {
+    for (let i = 0; i < 15; i++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      try {
+        const r = await fetch("/server-ip");
+        const d = await r.json();
+        if (d.globalUrl) {
+          setGlobalQR(`${d.globalUrl}/student`);
+          break;
+        }
+      } catch {}
+    }
   }
 }
 generateQR();
